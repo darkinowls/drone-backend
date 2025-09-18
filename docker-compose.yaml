@@ -1,0 +1,27 @@
+services:
+  sitl:
+    build:
+      context: ./sitl
+    container_name: sitl
+#    ports:
+#      - "14550:14550/udp"   # MAVLink telemetry tcpdump -i any udp port 14550
+    command: >
+      bash -c "./sim_vehicle.py -v ArduCopter -A "--serial0=udpclient:255.255.255.255:14550" --no-mavproxy"
+    tty: true
+    volumes:
+      - ./sitl-build:/ardupilot/build
+
+#  ardupilot-sitl:
+#    image: radarku/ardupilot-sitl
+#    platform: linux/amd64
+#    tty: true
+#    ports:
+#      - 5760:5760
+
+  sitl-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    command: [ "node", "dist/index.js" ]
